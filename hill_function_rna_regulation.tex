@@ -1,0 +1,642 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Stylish Article
+% LaTeX Template
+% Version 2.2 (2020-10-22)
+%
+% This template has been downloaded from:
+% http://www.LaTeXTemplates.com
+%
+% Original author:
+% Mathias Legrand (legrand.mathias@gmail.com)
+% With extensive modifications by:
+% Vel (vel@latextemplates.com)
+%
+% License:
+% CC BY-NC-SA 3.0 (http://creativecommons.org/licenses/by-nc-sa/3.0/)
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%----------------------------------------------------------------------------------------
+%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%----------------------------------------------------------------------------------------
+\documentclass[fleqn,10pt]{SelfArx} % Document font size and equations flushed left
+
+\usepackage[english]{babel} % Specify a different language here - english by default
+
+\usepackage{lipsum} % Required to insert dummy text. To be removed otherwise
+\usepackage{array,amsmath,amssymb,enumitem,multicol,graphicx,pict2e,xcolor,blindtext, mathtools, tabularx, tikz, changepage, hyperref, indentfirst, float, setspace}
+\usepackage{pgfplots}
+\usetikzlibrary{arrows.meta}
+%----------------------------------------------------------------------------------------
+%	COLUMNS
+%----------------------------------------------------------------------------------------
+\setlength{\columnsep}{0.55cm} % Distance between the two columns of text
+\setlength{\fboxrule}{0.75pt} % Width of the border around the abstract
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{2pt}
+%----------------------------------------------------------------------------------------
+%	COLORS
+%----------------------------------------------------------------------------------------
+\definecolor{color1}{RGB}{0,0,0} % Color of the article title and sections
+\definecolor{color2}{RGB}{0,0,0} % Color of the boxes behind the abstract and headings
+%----------------------------------------------------------------------------------------
+%	HYPERLINKS
+%----------------------------------------------------------------------------------------
+\usepackage{hyperref} % Required for hyperlinks
+
+\hypersetup{
+	hidelinks,
+	colorlinks,
+	breaklinks=true,
+	urlcolor=color2,
+	citecolor=color1,
+	linkcolor=color1,
+	bookmarksopen=false,
+	pdftitle={Title},
+	pdfauthor={Author},
+}
+\renewcommand{\baselinestretch}{1.5}
+%----------------------------------------------------------------------------------------
+%	ARTICLE INFORMATION
+%----------------------------------------------------------------------------------------
+\PaperTitle{Hill Function RNA Transcription Rate Analysis With Inhibitor and Activator} % Article title
+
+\Authors{Kaixuan Wang\textsuperscript{1}*} % Authors
+\affiliation{\textsuperscript{1}\textit{School of Computer Science, University of Illinois at Urbana Champaign, Illinois, United states}} % Author affiliation
+\affiliation{\textsuperscript{2}\textit{School of Liberal Arts and Sciences, University of Illinois at Urbana Champaign, Illinois, United states}} % Author affiliation
+\affiliation{*\textbf{Corresponding author}: kaixuan5@illinois.com} % Corresponding author
+
+\Keywords{Hill Function, RNA Transcription, Activator, Repressor, Bistability, Bifurcation} % Keywords
+\newcommand{\keywordname}{Keywords} % Defines the keywords heading name
+%----------------------------------------------------------------------------------------
+%	ABSTRACT
+%----------------------------------------------------------------------------------------
+\Abstract{RNA transcription is regulated by complex interactions involving many proteins, mainly activators and repressors, whose dysregulation is closely associated with cancer progression and other pathological cellular states. RNA velocity models describe transcription using constant-rate ordinary differential equations (ODEs), but the classical formulations ignore external transcriptional control mechanisms that are central to gene regulation. In this work, we extend the standard 2D RNA velocity framework by incorporating Hill-function-based transcriptional regulation into progressively more complex dynamical systems. We analyze three models: a 3D activator-driven system, a 3D repressor-driven system, and a coupled 4D activator--repressor system. For each model, we analyze steady-state conditions and characterize behavior with respect to biologically relevant parameters such as feedback strength, Hill coefficients, and basal production rates. In the coupled 4D system, competing activator and repressor feedback loops generate more complex equilibrium structures and suggest the possibility of chaos dynamics. These results demonstrate how nonlinear transcriptional regulation fundamentally alters RNA velocity dynamics and provides a mechanistic framework for understanding irreversible cell-state transitions in gene regulatory networks.}
+\begin{document}
+\maketitle % Output the title and abstract box
+
+{
+\setstretch{1.4}
+\tableofcontents % Output the contents section
+}
+
+\thispagestyle{empty} % Removes page numbering from the first page
+%----------------------------------------------------------------------------------------
+%	ARTICLE CONTENTS
+%----------------------------------------------------------------------------------------
+\section{Introduction}
+Despite decades of research and treatment advances, cancer remains one of the
+leading causes of death worldwide\cite{1}. Unlike most diseases caused by external
+pathogens, cancer arises from within the organism itself, driven by the gradual
+accumulation of mutations that dysregulate normal cellular processes. As described
+by Hanahan and Weinberg\cite{2}, a cell must acquire six hallmark traits to become
+fully malignant, a process that can take anywhere from weeks in aggressive cancers
+such as acute promyelocytic leukemia (APL) to several decades in slower-progressing
+tumors. Understanding item dynamics of this progression at the molecular level is
+therefore central to developing targeted therapies.
+
+A key component of this progression is the regulation of gene expression,
+particularly RNA transcription. Transcription rates are governed by regulatory
+proteins, activators and repressors, that bind to DNA and modulate how much
+mRNA a gene produces. Modeling these rates mathematically provides insight into
+how mutations that dysregulate transcription can tip a cell toward malignancy.
+Recent work in RNA velocity\cite{3}\cite{4} has demonstrated that systems of
+ordinary differential equations (ODEs) can capture the dynamics of unspliced and
+spliced mRNA concentrations, offering a tractable framework for this analysis.
+
+The idea behind analyzing trasnscription through RNA velocity is that although
+there are a lot of processes that govern the transcription and translation of RNA,
+the processes that govern the splicing mechanism is significantly simpler. The
+number of known splicing factors are significantly less meaning the information it
+provides is much richer as analyzing a single factor could reveal a lot more about
+the process. For example, there is very little interaction with unspliced mRNA and
+most processes in the cell focus on the spliced mRNA. As a result, the quantity of
+unspliced mRNA outputs reveals a lot of about transcription rates while the spliced
+mRNA provides much more concrete data that the uses to control rate, including that
+of the following process: translation.
+
+This paper extends the classical 2D RNA velocity ODE framework by incorporating
+transcriptional regulators via Hill functions. We analyze three progressively
+complex systems: a 3D system with a transcriptional activator, a 3D system with
+a transcriptional repressor, and a 4D system combining both. For each system, we
+derive steady states, perform stability analysis, and examine bifurcation behavior
+with respect to key parameters including the Hill coefficient $n$, feedback
+strength $\mu$, and basal production rate $\alpha$. The remainder of this paper
+is organized as follows: Section 1 recaps the 2D system, Sections 2 and 3 analyze
+the activator and repressor systems respectively, and Section 4 examines the
+combined 4D system.
+%------------------------------------------------
+\section{Standard 2D System}
+%------------------------------------------------
+The standard 2D RNA velocity model, introduced by La Manno et al.\cite{3} and
+further validated by Schwanhausser et al.\cite{4}, treats transcription as a
+simple on/off switch with a constant rate $\alpha$. The system tracks two
+quantities: unspliced mRNA $u$, which is freshly transcribed and not yet
+processed, and spliced mRNA $s$, which is ready to be translated into protein.
+\subsection{Equations}
+\noindent
+\[
+\frac{du}{dt} = \alpha - \beta u
+\]
+\[
+\frac{ds}{dt} = \beta u - \gamma s
+\]
+
+\subsubsection{Parameters}
+\noindent$u(t)$: concentration of unspliced mRNA, freshly transcribed and not yet processed\\
+$s(t)$: concentration of spliced mRNA, ready to be translated into protein\\
+$\alpha$: transcription rate, treated as a constant (either on or off)\\
+$\beta$: splicing rate of $u$ to $s$\\
+$\gamma$: degradation rate of spliced mRNA
+
+\subsection{Stability Analysis}
+\noindent Setting both equations to zero, the unique steady state is:
+\[
+u^* = \frac{\alpha}{\beta}\]
+\[s^* = \frac{\alpha}{\gamma}
+\]
+Since $\alpha, \beta, \gamma > 0$, both steady state values are strictly positive.
+The Jacobian of the system evaluated at $(u^*, s^*)$ is:
+\[
+J = \begin{pmatrix} -\beta & 0 \\ \beta & -\gamma \end{pmatrix}
+\]
+
+The eigenvalues are $\lambda_1 = -\beta$ and $\lambda_2 = -\gamma$, both strictly
+negative. Therefore the steady state is a stable node and the system always
+converges to $(u^*, s^*)$ regardless of initial conditions.
+\subsubsection{Phase Line}
+The phase line for $s$
+is strictly decreasing above $s^*$ and strictly increasing below it, confirming global stability.\\\\
+\begin{tikzpicture}
+  % u phase line
+  \node[left] at (-3, 1) {$u$:};
+  \draw[thick] (-3,1) -- (3,1);
+  \filldraw[black] (0,1) circle (3pt) node[below=6pt] {$\frac{\alpha}{\beta}$};
+  \draw[-{Stealth}, thick] (-2,1) -- (-0.5,1);
+  \draw[-{Stealth}, thick] (2,1) -- (0.5,1);
+\end{tikzpicture}\\
+\begin{tikzpicture}
+  % s phase line
+  \node[left] at (-3, 0) {$s$:};
+  \draw[thick] (-3,0) -- (3,0);
+  \filldraw[black] (0,0) circle (3pt) node[below=6pt] {$\frac{\alpha}{\gamma}$};
+  \draw[-{Stealth}, thick] (-2,0) -- (-0.5,0);
+  \draw[-{Stealth}, thick] (2,0) -- (0.5,0);
+\end{tikzpicture}\\
+Typical parameter ranges\cite{4}:
+\begin{itemize}
+\item $\alpha$: $10^{-11} \sim 10^{-10}$ M s$^{-1}$
+\item $\beta$: $10^{-4} \sim 10^{-3}$ s$^{-1}$
+\item $\gamma$: $10^{-5} \sim 10^{-4}$ s$^{-1}$
+\end{itemize}
+%------------------------------------------------
+\section{3D System With Activator}
+%------------------------------------------------
+The 2D system assumes transcription is constant, which is biologically unrealistic.
+In practice, transcription is regulated by proteins that bind to DNA and modulate
+output. We extend the 2D system by introducing a transcriptional activator $p$,
+whose concentration directly enhances transcription via a Hill function. Crucially,
+$s$ feeds back negatively onto $p$, creating a negative feedback loop.
+\subsection{Equations}
+\noindent
+\[
+\frac{dp}{dt} = \alpha_p - \delta_p p - \mu_p s
+\]
+\[
+\frac{du}{dt} = \alpha_{\max} \frac{p^n}{K_p^n + p^n} - \beta u
+\]
+\[
+\frac{ds}{dt} = \beta u - \gamma s
+\]
+
+\subsubsection{Parameters}
+\noindent
+$p(t)$: concentration of transcriptional activator\\
+$\alpha_p$: basal production rate of activator $p$\\
+$\delta_p$: natural degradation rate of activator $p$\\
+$\mu_p$: feedback strength, rate at which spliced mRNA $s$ suppresses activator $p$\\
+$\alpha_{\max}$: maximum transcription rate when activator $p$ is saturating\\
+$K_p$: half-saturation constant, concentration of $p$ at which transcription is half-maximal\\
+$n$: Hill coefficient, controls cooperativity and steepness of the transcriptional response
+
+Biologically, this setup models genes that are only transcribed when a specific
+activating protein is present, such as transcription factors in developmental
+pathways. The negative feedback via $\mu_p$ prevents runaway activation: as $s$
+accumulates, it suppresses $p$, which in turn reduces transcription. Biological
+examples include c-Myc (growth gene transcription) and $\beta$-catenin/Wnt
+(cell adhesion).
+\subsection{Stability Analysis}
+For $n = 1$, the steady state reduces to a quadratic in $u^*$ with closed form solution:
+\[
+u^* = \frac{-\beta\!\left(K_p + \dfrac{\alpha_p}{\delta_p}\right) + \sqrt{\beta^2\!\left(K_p + \dfrac{\alpha_p}{\delta_p}\right)^2 + \dfrac{4\beta\mu_p \alpha_{\max} K_p}{\gamma}}}{2\beta\mu_p/\gamma}
+\]
+\noindent
+\[
+s^* = \frac{\beta u^*}{\gamma}
+\]
+\noindent
+\[
+p^* = \frac{\alpha_p - \mu_p s^*}{\delta_p}
+\]
+
+For $n \geq 2$, the system no longer admits a closed form. Substituting the steady
+state relations yields a polynomial in $p^*$ whose number of positive real roots,
+and hence the number of steady states, depends on the discriminant of the resulting
+cubic, which we will explore later.
+\subsubsection{Phase Line}
+\noindent\begin{tikzpicture}
+  % p phase line
+  \node[left] at (-3, 0) {$p$:};
+  \draw[thick] (-3,0) -- (3,0);
+  \filldraw[black] (0,0) circle (3pt) node[below=6pt] {$p^*$};
+  \draw[-{Stealth}, thick] (-2,0) -- (-0.5,0);
+  \draw[-{Stealth}, thick] (2,0) -- (0.5,0);
+\end{tikzpicture}\\
+\begin{tikzpicture}
+  % u phase line
+  \node[left] at (-3, 0) {$u$:};
+  \draw[thick] (-3,0) -- (3,0);
+  \filldraw[black] (0,0) circle (3pt) node[below=6pt] {$u^*$};
+  \draw[-{Stealth}, thick] (-2,0) -- (-0.5,0);
+  \draw[-{Stealth}, thick] (2,0) -- (0.5,0);
+\end{tikzpicture}\\
+\begin{tikzpicture}
+  % s phase line
+  \node[left] at (-3, 0) {$s$:};
+  \draw[thick] (-3,0) -- (3,0);
+  \filldraw[black] (0,0) circle (3pt) node[below=6pt] {$s^*$};
+  \draw[-{Stealth}, thick] (-2,0) -- (-0.5,0);
+  \draw[-{Stealth}, thick] (2,0) -- (0.5,0);
+\end{tikzpicture}
+
+For $n = 1$ there is a unique stable steady state. For $n \geq 2$, the
+nonlinearity of the Hill function introduces the possibility of multiple
+intersections, corresponding to bistability.
+\subsection{Discriminant Analysis ($n \geq 2$)}
+For polynomials of degree 3, we can use discriminant analysis to give information
+on the roots, which are the steady states. Given a polynomial of form
+\[
+ax^3 + bx^2 + cx + d
+\]
+the discriminant is defined as:
+\[
+\Delta = 18abcd - 4b^3d + b^2c^2 - 4ac^3 - 27a^2d^2
+\]
+This offers 3 possibilities:\\
+$\Delta > 0$: three distinct real roots $\Rightarrow$ two stable steady states separated by an unstable one (bistability)\\
+$\Delta = 0$: repeated root $\Rightarrow$ tipping point (saddle-node bifurcation)\\
+$\Delta < 0$: one real root $\Rightarrow$ unique stable steady state
+In this case, let $\tilde{\mu}_p = \dfrac{\mu_p \beta}{\gamma \delta_p}$. The
+cubic coefficients are:
+\[
+a = \beta \tilde{\mu}_p^2
+\]
+\[
+b = 2\beta \frac{\alpha_p}{\delta_p} \tilde{\mu}_p
+\]
+\[
+c = \beta \left(K_p^2 + \frac{\alpha_p^2}{\delta_p^2}\right)
+\]
+\[
+d = -\alpha_{\max} K_p^2
+\]
+Typical parameter ranges\cite{4}\cite{7}:
+\begin{itemize}
+\item $\alpha_p$: $10^{-13} \sim 10^{-11}$ M s$^{-1}$
+\item $\delta_p$: $10^{-6} \sim 10^{-5}$ s$^{-1}$
+\item $\mu_p$: $10^{0} \sim 10^{1}$ M$^{-1}$s$^{-1}$
+\item $K_p$: $10^{-10} \sim 10^{-9}$ M
+\end{itemize}
+\[
+\Delta = \underbrace{10^{-44}}_{18abcd} - \underbrace{10^{-38}}_{4b^3d} + \underbrace{10^{-51}}_{b^2c^2} - \underbrace{10^{-57}}_{4ac^3} - \underbrace{10^{-38}}_{27a^2d^2}
+\]
+
+The dominant terms governing the sign of $\Delta$ are $\mu_p$ (feedback strength)
+and $n$ (Hill coefficient). Increasing $\mu_p$ pushes the system toward $\Delta > 0$
+by steepening the feedback curve, while increasing $K_p$ shifts the bistable region
+to higher activator concentrations.
+\subsection{Parameter Analysis}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\textwidth]{prom1.png}
+\caption{Activator: $\alpha_p$ vs $s^*$}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\textwidth]{prom2.png}
+\caption{Activator: $\mu_p$ vs $s^*$}
+\end{figure}
+
+Although the bifurcation parameter is the basal activator production rate $\alpha_p$,
+the step-like transition in $s^*$ originates from the nonlinear Hill activation term.
+Increasing $\alpha_p$ raises the steady-state activator concentration
+$p^* = \frac{\alpha_p - \mu_p s^*}{\delta_p}$, and once $p^*$ approaches the
+threshold scale $K_p$, the Hill function $\frac{p^{*n}}{K_p^n + p^{*n}}$ changes
+rapidly over a narrow interval. This sharp change propagates through the coupled ODE
+system, producing an ultrasensitive but single-valued response in $s^*(\alpha_p)$.
+
+For sufficiently strong feedback, the steady-state concentration approximately
+scales inversely with the feedback strength:
+\[
+s^* \sim \frac{1}{\mu_p}
+\]
+
+Taking logarithms gives $\log s^* = -\log \mu_p + C$, where $C$ is a constant
+depending on the remaining system parameters. Thus, a log--log bifurcation plot of
+$s^*$ versus $\mu_p$ exhibits an approximately linear relationship with slope $-1$.
+%------------------------------------------------
+\section{3D System With Repressor}
+%------------------------------------------------
+We now replace the activator with a transcriptional repressor $r$. Unlike the
+activator, which enhances transcription when present, the repressor suppresses it.
+The feedback direction also flips: $s$ now induces $r$, creating a positive feedback
+from $s$ onto its own suppression, a double-negative that can paradoxically also
+produce bistability.
+\subsection{Equations}
+\noindent
+\[
+\frac{dr}{dt} = \alpha_r - \delta_r r + \mu_r s
+\]
+\[
+\frac{du}{dt} = \alpha_{\max} \frac{K_r^m}{K_r^m + r^m} - \beta u
+\]
+\[
+\frac{ds}{dt} = \beta u - \gamma s
+\]
+
+\subsubsection{Parameters}
+$r(t)$: concentration of transcriptional repressor\\
+$\alpha_r$: basal production rate of repressor $r$\\
+$\delta_r$: degradation rate of repressor $r$\\
+$\mu_r$: induction strength, rate at which spliced mRNA $s$ induces repressor $r$\\
+$\alpha_{\max}$: maximum transcription rate when repressor $r$ is absent\\
+$K_r$: half-saturation constant, concentration of $r$ at which transcription is half-maximal\\
+$m$: Hill coefficient for the repressive response
+
+Note the sign flip in the $r$ equation: $s$ now has a $+\mu_r s$ term, meaning
+high spliced mRNA drives more repressor production. This is consistent with
+autoinhibitory gene circuits where the product of transcription ultimately shuts
+the gene off. Biological examples include p53-Mdm2 (tumor suppression) and
+NF-$\kappa$B-I$\kappa$B (immune system regulation).
+\subsection{Stability Analysis}
+For $m = 1$, the steady state admits a closed form:
+\[
+u^* = \frac{\beta(K_r \delta_r + \alpha_r) \pm \sqrt{\beta^2(K_r \delta_r + \alpha_r)^2 - 4\beta\mu_r \alpha_{\max} K_r \delta_r}}{2\beta\mu_r}
+\]
+\[
+s^* = \frac{\beta u^*}{\gamma}\]
+\[r^* = \frac{\alpha_r + \mu_r s^*}{\delta_r}
+\]
+
+\subsubsection{Phase Line}
+\noindent
+\begin{tikzpicture}
+  % u phase line
+  \node[left] at (-3, 0) {$r$:};
+  \draw[thick] (-3,0) -- (3,0);
+  \filldraw[black] (0,0) circle (3pt) node[below=6pt] {$r^*$};
+  \draw[-{Stealth}, thick] (-2,0) -- (-0.5,0);
+  \draw[-{Stealth}, thick] (2,0) -- (0.5,0);
+\end{tikzpicture}\\
+\begin{tikzpicture}
+  \node[left] at (-3, 0) {$u$:};
+  \draw[thick] (-3,0) -- (3,0);
+
+  % Unstable (hollow)
+  \draw[thick] (-1,0) circle (3pt) node[below=6pt] {$u^*_-$};
+
+  % Stable (filled)
+  \filldraw[black] (1,0) circle (3pt) node[below=6pt] {$u^*_+$};
+
+  % Arrows - start and end away from circles
+  \draw[-{Stealth}, thick] (-1.2,0) -- (-2,0);
+  \draw[-{Stealth}, thick] (-1.2,0) -- (0,0);
+  \draw[-{Stealth}, thick] (1,0) -- (2,0);
+\end{tikzpicture}\\
+\begin{tikzpicture}
+  % s phase line
+  \node[left] at (-3, 0) {$s$:};
+  \draw[thick] (-3,0) -- (3,0);
+  \filldraw[black] (0,0) circle (3pt) node[below=6pt] {$s^*$};
+  \draw[-{Stealth}, thick] (-2,0) -- (-0.5,0);
+  \draw[-{Stealth}, thick] (2,0) -- (0.5,0);
+\end{tikzpicture}
+
+The key structural difference from the activator system is that the repressor
+introduces competing feedback effects that can generate multiple equilibria in the
+$u$-dynamics. In particular, the phase line for $u$ contains both a stable
+high-expression steady state $u^*_+$ and an unstable threshold state $u^*_-$.
+Small perturbations away from $u^*_-$ drive the system either toward the
+low-transcription regime or toward the stable high-transcription state $u^*_+$.
+Biologically, this unstable equilibrium acts as a switching threshold separating
+distinct transcriptional behaviors.
+
+At the same time, increasing repressor concentration $r^*$ monotonically suppresses
+transcription through the inhibitory Hill function $\frac{K_r^m}{K_r^m + r^m}$,
+so larger $r^*$ corresponds to lower steady-state values of both $u^*$ and $s^*$.
+The resulting S-shaped equilibrium structure emerges from the nonlinear coupling
+between $s$ inducing repressor production and the repressor subsequently suppressing
+transcription.
+\subsection{Discriminant Analysis ($m \geq 2$)}
+\noindent Let $\tilde{\mu}_r = \dfrac{\mu_r \beta}{\gamma \delta_r}$. The cubic coefficients
+are:
+\[
+a = -\beta^2 K_p \mu_p \tilde{\mu}_r
+\]
+\[
+b = \frac{\beta}{\gamma}\left(K_p \mu_p \beta \left(K_r + \frac{\alpha_r}{\delta_r}\right) - (\alpha_p \gamma + K_p \delta_p \gamma)\tilde{\mu}_r\right)
+\]
+\[
+c = \frac{\beta(\alpha_p \gamma + K_p \delta_p \gamma)}{\delta_r}\left(K_r + \frac{\alpha_r}{\delta_r}\right)
+\]
+\[
+d = -\alpha_{\max} \alpha_p \gamma K_r \delta_r
+\]
+Typical parameter ranges\cite{4}\cite{7}:
+\begin{itemize}
+\item $\alpha_r$: $10^{-13} \sim 10^{-11}$ M s$^{-1}$
+\item $\delta_r$: $10^{-6} \sim 10^{-5}$ s$^{-1}$
+\item $\mu_r$: $10^{0} \sim 10^{1}$ M$^{-1}$s$^{-1}$
+\item $\alpha_{\max}$: $10^{-11} \sim 10^{-10}$ M s$^{-1}$
+\item $K_r$: $10^{-10} \sim 10^{-9}$ M
+\end{itemize}
+\[
+\Delta = \underbrace{10^{-83}}_{18abcd} - \underbrace{10^{-67}}_{4b^3d} + \underbrace{10^{-59}}_{b^2c^2} - \underbrace{10^{-75}}_{4ac^3} - \underbrace{10^{-108}}_{27a^2d^2}
+\]
+
+The dominant variables governing bistability are $\mu_r$ (induction strength),
+$m$ (Hill coefficient), and $\alpha_r$ (basal repressor production). Increasing
+$\mu_r$ or $m$ pushes the system toward $\Delta > 0$.
+\subsection{Bifurcation Analysis}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\textwidth]{rep1.png}
+\caption{Repressor: $\alpha_r$ vs $s^*$}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\textwidth]{rep2.png}
+\caption{Repressor: $\mu_r$ vs $s^*$}
+\end{figure}
+
+The equilibrium response $s^*(\alpha_r)$ exhibits a sigmoidal decay rather than a
+true inverse law. For small $\alpha_r$, the system operates near a saturated
+transcriptional regime where changes in $\alpha_r$ have little effect on repression
+strength. As $\alpha_r$ increases such that $r^* \approx K_r$, the Hill function
+enters its ultrasensitive regime, producing a sharp decrease in $s^*$. For large
+$\alpha_r$, repression saturates and the response again flattens.
+
+In contrast, $s^*(\mu_r)$ exhibits an approximately linear decay over the explored
+parameter range. This arises because $\mu_r$ enters the system linearly through the
+feedback coupling $r^* = (\alpha_r + \mu_r s^*)/\delta_r$. When the Hill function
+operates away from its steep transition region, the overall system behaves
+effectively linearly in $\mu_r$, yielding a monotone decreasing response without
+bifurcation structure.
+
+Although the response curves may resemble inverse or linear laws over restricted
+parameter ranges, they are fundamentally governed by a composed Hill-function
+feedback system, producing sigmoidal steady-state maps whose apparent functional
+form depends on the operating regime.
+%------------------------------------------------
+\section{4D System with Activator and Repressor}
+%------------------------------------------------
+The most biologically realistic scenario is the coexistence of both an activator
+$p$ and a repressor $r$, which is the dominant regulatory architecture in
+eukaryotic cells. The combined 4D system couples both feedback loops simultaneously.
+\subsection{Equations}
+\noindent
+\[
+\frac{dp}{dt} = \alpha_p - \delta_p p - \mu_p s
+\]
+\[
+\frac{dr}{dt} = \alpha_r - \delta_r r + \mu_r s
+\]
+\[
+\frac{du}{dt} = \alpha_{\max} \frac{p^n}{K_p^n + p^n} \cdot \frac{K_r^m}{K_r^m + r^m} - \beta u
+\]
+\[
+\frac{ds}{dt} = \beta u - \gamma s
+\]
+
+\subsubsection{Parameters}
+\noindent$K_p$: half-saturation constant for activation, concentration of $p$ at which transcription is half-maximal in the absence of repressor\\
+$K_r$: half-saturation constant for repression, concentration of $r$ at which transcription is reduced to half-maximal\\
+$n$: Hill coefficient for activator, controls cooperativity of transcriptional activation\\
+$m$: Hill coefficient for repressor, controls cooperativity of transcriptional repression
+
+The Hill functions for the activator and repressor are multiplied because the two
+regulatory proteins act independently on the transcription machinery. A biological
+example is the E2F transcription factor family, where E2F 1--3 act as activators
+and E2F 4--8 act as repressors in cell cycle gene regulation.
+\subsection{Stability Analysis}
+\noindent The steady state of the 4D system requires solving:
+\[
+s^* = \frac{\alpha_{\max}}{\gamma} \cdot \frac{p^{*n}}{K_p^n + p^{*n}} \cdot \frac{K_r^m}{K_r^m + r^{*m}}
+\]
+where $p^*$ and $r^*$ are coupled through $s^*$:
+\[
+p^* = \frac{\alpha_p - \mu_p s^*}{\delta_p}
+\]
+\[
+r^* = \frac{\alpha_r + \mu_r s^*}{\delta_r}
+\]
+
+Substituting both into the $s^*$ expression yields a single polynomial equation
+in $s^*$ of degree $n + m + 1$. Unlike the 3D systems, no closed form exists in
+general even for $n = m = 1$, and numerical methods are required to locate steady
+states. The expected behavior, as seen in class with coupled negative feedback loops
+operating on different time scales, is the potential for oscillatory or even chaotic
+dynamics, in addition to bistability.
+\subsection{Discriminant Analysis}
+\noindent For $n = m = 1$ the cubic coefficients simplify to:
+\[
+a = \beta^3 K_r^2 \mu_p^2\]
+\[
+b = 2\beta^3 K_r^2 \delta_p \gamma \mu_p
+\]
+\[
+c = \beta \gamma^2(K_r^2 \delta_p^2 + \alpha_p^2)
+\]
+\[
+d = -\alpha_{\max} \alpha_p^2 \gamma^2
+\]
+\[
+\Delta = \underbrace{10^{-153}}_{18abcd} - \underbrace{10^{-159}}_{4b^3d} + \underbrace{10^{-162}}_{b^2c^2} - \underbrace{10^{-156}}_{4ac^3} - \underbrace{10^{-144}}_{27a^2d^2}
+\]
+
+The dominant variables governing bistability are $\mu_r$ (induction strength),
+$m$ (Hill coefficient), and $\alpha_r$ (basal repressor production). Increasing
+$\mu_r$ or $m$ amplifies the feedback-mediated contribution inside $a$, while
+changes in $\alpha_r$ shift the baseline of $d$.
+
+Importantly, both dominant contributions arise from repressive regulation, meaning
+that repression-driven feedback is the leading-order mechanism in this regime.
+As a result, repressor dynamics dominate over activator-mediated transcriptional
+effects, and the overall system behavior is primarily governed by the strength of
+repression rather than activation.
+\subsection{Bifurcation Analysis}
+\begin{figure}[H]
+\includegraphics[width=0.38\textwidth]{prom21.png}
+\caption{4D: $\alpha_p$ vs $s^*$}
+\end{figure}
+\begin{figure}[H]
+\includegraphics[width=0.38\textwidth]{prom22.png}
+\caption{4D: $\mu_p$ vs $s^*$}
+\end{figure}
+\begin{figure}[H]
+\includegraphics[width=0.38\textwidth]{rep21.png}
+\caption{4D: $\alpha_r$ vs $s^*$}
+\end{figure}
+\begin{figure}[H]
+\includegraphics[width=0.38\textwidth]{rep22.png}
+\caption{4D: $\mu_r$ vs $s^*$}
+\end{figure}
+As expected, the behavior of all four graphs retains the same structure as its
+reduced system. This means that fundamentally, the effects of any transcriptional
+factor can be analyzed in isolation as the two feedback modules act primarily
+as weakly coupled multiplicative modifiers of transcriptional output
+%------------------------------------------------
+\section{Conclusion}
+%------------------------------------------------
+This work extends the classical 2D RNA framework by incorporating regulation through
+Hill functions. This enables a systematic comparison between constant-rate,
+activator-driven, repressor-driven, and coupled regulatory architectures. Across
+all systems, the steady-state dynamics are governed by the interplay between linear
+mRNA processing and nonlinear transcriptional feedback.
+
+Through this analysis, we can conclude that Hill-type regulation introduces
+single-valued but ultrasensitive responses. Meaning depending on certain parameters,
+we can observe chaotic effects where a small change in any parameter can create
+strong butterfly effects on the system as a whole. We also see the complexity of
+systems as the Hill coefficient rises as parameters become complex enough to where
+closed-form solutions no longer exist.
+
+Most notably, by allowing the Hill coefficients to be multiplicative in the case of
+simultaneous inclusion, we can analyze each transcription factor individually as the parameter
+analysis shows that the 4D system preserves the trends that 3D systems presented.
+%----------------------------------------------------------------------------------------
+%	REFERENCE LIST
+%----------------------------------------------------------------------------------------
+\begin{thebibliography}{99}
+\bibitem{1} Hanahan, D. and Weinberg, R.A. (2011). Hallmarks of cancer: the next generation. \textit{Cell}, 144(5), 646--674.
+
+\bibitem{2} La Manno, G., et al. (2018). RNA velocity of single cells. \textit{Nature}, 560(7719), 494--498.
+
+\bibitem{3} Gorin, G., et al. (2022). RNA velocity unraveled. \textit{PLoS Computational Biology}, 18(9), e1010492.
+
+\bibitem{4} Schwanhäusser, B., et al. (2011). Global quantification of mammalian gene expression control. \textit{Nature}, 473(7347), 337--342.
+
+\bibitem{5} Bintu, L., et al. (2005). Transcriptional regulation by the numbers: applications. \textit{Current Opinion in Genetics \& Development}, 15(2), 125--135.
+
+\bibitem{6} Bintu, L., et al. (2005). Transcriptional regulation by the numbers: models. \textit{Current Opinion in Genetics \& Development}, 15(2), 116--124.
+
+\bibitem{7} Alon, U. (2007). \textit{An Introduction to Systems Biology: Design Principles of Biological Circuits}. Chapman \& Hall/CRC.
+
+\bibitem{8} Ptashne, M. and Gann, A. (2002). \textit{Genes \& Signals}. Cold Spring Harbor Laboratory Press.
+
+\end{thebibliography}
+%----------------------------------------------------------------------------------------
+\end{document}
